@@ -140,7 +140,7 @@ const BOARD = {
       id: "2", title: "Button words", question: "What does the main button say?",
       options: [
         { id: "2A", label: "Choose Team", source: "Current code", text: "Choose Team" },
-        { id: "2B", label: "Start with Team", source: "Claude", text: "Start with Team",
+        { id: "2B", label: "Start with Team", source: "Claude", via: "a copywriting skill's rules", text: "Start with Team",
           why: "Says what happens next; reads as a beginning, not a purchase." },
         { id: "2C", label: "Try Team free for 14 days", source: "Copy reference", needs: "A trial the product doesn't offer yet",
           text: "Try Team free for 14 days" },
@@ -354,8 +354,11 @@ const BOARD = {
     document.title = (B.title || "Options") + ": options board";
     $("#dp-intro").textContent = B.intro || "Pick one option per part, or none. Comment on anything. Your picks together shows the mix as one piece. When you are done, press Copy my picks and paste the text back to Claude.";
     const counts = new Map();
-    B.parts.forEach((p) => p.options.forEach((o) => counts.set(o.source || "No source given", (counts.get(o.source || "No source given") || 0) + 1)));
-    $("#dp-sources").innerHTML = "<b>Where the options come from:</b> " + [...counts].map(([s, n]) => `${esc(s)} (${n})`).join(", ");
+    B.parts.forEach((p) => p.options.forEach((o) => {
+      const k = o.source || "No source given", c = counts.get(k) || { n: 0, via: new Map() };
+      c.n++; if (o.via) c.via.set(o.via, (c.via.get(o.via) || 0) + 1); counts.set(k, c);
+    }));
+    $("#dp-sources").innerHTML = "<b>Where the options come from:</b> " + [...counts].map(([s, c]) => `${esc(s)} (${c.n}${c.via.size ? "; " + [...c.via].map(([v, n]) => `via ${esc(v)} ${n}`).join(", ") : ""})`).join(", ");
     status(serverOk ? `Picks save to picks-${B.id}.json beside this page.` : "Your picks stay in this browser. Press Copy my picks to send them back.");
   }
 
@@ -388,7 +391,7 @@ const BOARD = {
     const a = document.createElement("article");
     a.className = "dp-opt" + (o.wide ? " dp-wide" : "") + (S.picks[p.id] === o.id ? " dp-picked" : "");
     a.id = "opt-" + o.id;
-    const tags = [`<span>From: ${esc(o.source || "no source given")}</span>`];
+    const tags = [`<span>From: ${esc(o.source || "no source given")}${o.via ? `, via ${esc(o.via)}` : ""}</span>`];
     if (suggestedIds.has(o.id) && sugg[p.id] === o.id) tags.push(`<span class="dp-sugg">Suggested by ${esc((B.suggested && B.suggested.by) || "Claude")}</span>`);
     if (o.needs) tags.push(`<span class="dp-needs">Needs: ${esc(o.needs)}</span>`);
     const specimen = o.text != null && o.html == null ? `<div class="dp-text">${esc(o.text)}</div>` : o.img && o.html == null ? `<div class="dp-frame"><img src="${esc(abs(o.img))}" alt="${esc(o.label)}"></div>` : `<div class="dp-frame" id="frame-${esc(o.id)}"></div>`;
@@ -443,7 +446,7 @@ const BOARD = {
     let body;
     try {
       body = typeof B.together === "function"
-        ? B.together(list, { html: optionHtml })
+        ? B.together(list, { html: optionHtml, esc })
         : list.map((x) => `<section data-part="${esc(x.part.id)}" style="margin:0 0 24px">${optionHtml(x.option)}</section>`).join("");
     } catch (err) { body = `<p style="color:#b91c1c;font:14px system-ui;padding:12px">The together view failed: ${esc(err.message)}</p>`; }
     box.className = "dp-frame";
@@ -458,7 +461,7 @@ const BOARD = {
     const ind = (t) => String(t).trim().replace(/\n/g, "\n     ");
     for (const p of B.parts) {
       const o = S.picks[p.id] && OPT.get(S.picks[p.id]).o;
-      L.push(o ? `${p.id}. ${p.title}: picked ${o.id} "${o.label}" (from ${o.source || "no source given"}${o.needs ? `; needs ${o.needs}` : ""})` : `${p.id}. ${p.title}: no pick`);
+      L.push(o ? `${p.id}. ${p.title}: picked ${o.id} "${o.label}" (from ${o.source || "no source given"}${o.via ? ` via ${o.via}` : ""}${o.needs ? `; needs ${o.needs}` : ""})` : `${p.id}. ${p.title}: no pick`);
       if (S.partNotes[p.id] && S.partNotes[p.id].trim()) L.push(`   Note on this part: ${ind(S.partNotes[p.id])}`);
       for (const x of p.options) if (S.notes[x.id] && S.notes[x.id].trim()) L.push(`   Note on ${x.id} "${x.label}": ${ind(S.notes[x.id])}`);
     }

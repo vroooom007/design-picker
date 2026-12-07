@@ -41,11 +41,15 @@ if (!errors.length) {
 if (B) {
   if (!B.id || !/^[a-z0-9-]{1,60}$/.test(B.id)) errors.push("BOARD.id should be lowercase letters, digits and hyphens. It names the saved picks.");
   if (!B.title) warns.push("BOARD.title is empty.");
+  const introWords = String(B.intro || "").trim().split(/\s+/).filter(Boolean).length;
+  if (introWords > 60) warns.push(`BOARD.intro is ${introWords} words. Keep it to one or two sentences (what is being decided, and anything the person must know to judge it); put the rest in your message.`);
   if (/^example/.test(B.id || "") || /example board/i.test(B.title || "") || /^An example\./.test(B.intro || "")) warns.push("The template's example id, title or intro is still here. Replace them with this board's own.");
   if (!Array.isArray(B.parts) || !B.parts.length) errors.push("BOARD.parts is empty.");
   const partIds = new Map();
   const optIds = new Map();
   const sources = new Map();
+  const longSources = new Set();
+  const vias = new Map();
   (B.parts || []).forEach((p, i) => {
     const pid = String(p.id ?? i + 1);
     if (partIds.has(pid)) errors.push(`Part id ${pid} is used twice.`);
@@ -59,7 +63,11 @@ if (B) {
       optIds.set(oid, pid);
       if (!o.label) warns.push(`Option ${oid} has no label.`);
       if (!o.source || !String(o.source).trim()) errors.push(`Option ${oid} has no source. Say where it came from: a skill, tool, model, reference, today's code, or Claude.`);
-      else sources.set(o.source, (sources.get(o.source) || 0) + 1);
+      else {
+        sources.set(o.source, (sources.get(o.source) || 0) + 1);
+        if (o.via) vias.set(`${o.source} via ${o.via}`, (vias.get(`${o.source} via ${o.via}`) || 0) + 1);
+        if (/[(),]|\b(rules|by the|lens|idea from)\b/i.test(o.source) && !o.via) longSources.add(o.source);
+      }
       const kinds = ["html", "text", "src", "img"].filter((k) => o[k] != null);
       if (kinds.length !== 1) errors.push(`Option ${oid} needs exactly one of html, text, src or img (it has ${kinds.join(", ") || "none"}).`);
       if (typeof o.html === "function") {
@@ -79,7 +87,7 @@ if (B) {
   if (B.together != null && typeof B.together !== "function") errors.push("BOARD.together should be a function, or left out.");
   if (typeof B.together === "function") {
     const list = (B.parts || []).map((p) => ({ part: p, option: (p.options || [])[0] })).filter((x) => x.option);
-    const h = { html: (o) => (typeof o.html === "function" ? o.html() : o.html ?? o.text ?? "") };
+    const h = { html: (o) => (typeof o.html === "function" ? o.html() : o.html ?? o.text ?? ""), esc: (s) => String(s ?? "") };
     try { const out = B.together(list, h); if (typeof out !== "string") errors.push("BOARD.together should return a string of HTML."); }
     catch (e) { errors.push(`BOARD.together throws with the first option of each part picked: ${e.message}`); }
   }
@@ -87,11 +95,13 @@ if (B) {
     if (!/^[a-z][a-z0-9-]*$/.test(s.id || "")) errors.push(`Switch id "${s.id}" should be lowercase letters, digits and hyphens. It becomes data-${s.id} on each option's page.`);
     if (!Array.isArray(s.values) || s.values.length < 2) warns.push(`Switch "${s.id}" needs at least two values.`);
   });
-  if (sources.size === 1) warns.push(`Every option comes from one source (${[...sources.keys()][0]}). The board is most useful with options from several differently informed sources.`);
+  if (longSources.size) warns.push(`Some sources carry detail that belongs in via: ${[...longSources].map((x) => `"${x}"`).join(", ")}. Keep source to who made the option (Claude, a tool, a reference, Current code) and put the skill or rules it followed in via, e.g. source: "Claude", via: "ux-copy rules". The board then groups sources instead of listing every wording.`);
+  if (sources.size === 1) warns.push(`Every option comes from one source (${[...sources.keys()][0]}). The board is most useful with options from several differently informed sources. If one author wrote them all, some by other skills' rules (via), say so in the intro.`);
 
   const nOpts = [...optIds.keys()].length;
   console.log(`${B.title || B.id}: ${partIds.size} parts, ${nOpts} options.`);
   console.log(`Sources: ${[...sources].map(([s, n]) => `${s} (${n})`).join(", ") || "none"}`);
+  if (vias.size) console.log(`Via: ${[...vias].map(([s, n]) => `${s} (${n})`).join(", ")}`);
 }
 
 for (const w of warns) console.log(`warn: ${w}`);

@@ -47,7 +47,8 @@ Every option has an `id` (defaults to part id plus a letter: 2A, 2B...), a `labe
 
 | Field | What it does |
 |---|---|
-| `source` | Where the option came from: the skill, tool, model, reference, "Current code" / "Today", or "Claude". Shown on the card and in the copied picks. The checker treats a missing source as an error. |
+| `source` | Who made the option: a skill, tool, model, reference, "Current code" / "Today", or "Claude". Keep it short; the board counts options per source in one line under the intro. Shown on the card and in the copied picks. The checker treats a missing source as an error. |
+| `via` | Optional. What the maker followed: "ux-copy rules", "a 21st.dev pricing toggle", "the team's brand guide". Use it when you wrote an option by another skill's rules or from a reference, so `source` stays "Claude" and the label doesn't claim the skill made it. Shown after the source ("From: Claude, via ux-copy rules"). |
 | `why` | One or two sentences: what this option is good at, what it gives up. Helps the person choose for a reason. |
 | `needs` | Marks an option that can't be built as things stand ("an API for usage counts", "a trial the product doesn't offer"). Shown as a red tag. |
 | `wide` | The card spans the whole row and is drawn at `frame` width, then scaled. Use for whole screens or layouts that only make sense wide. |
@@ -116,6 +117,7 @@ write `together` so the person sees the mix as a whole:
 together: (picked, h) => {
   // picked: [{ part, option }] in part order, only parts with a pick
   // h.html(option): the option's markup, whatever its kind
+  // h.esc(text): text made safe to put inside markup
   const get = (id) => picked.find((x) => x.part.id === id);
   return `<div class="page">${get("1") ? h.html(get("1").option) : DEFAULT_HEADER}${get("2") ? h.html(get("2").option) : DEFAULT_LIST}</div>`;
 }
@@ -124,7 +126,18 @@ together: (picked, h) => {
 Fall back to today's piece for parts with no pick (the `TODAY` constants from section 3 make that easy), so the
 page is always whole. If one part's option sits inside another part's piece (a button inside a card), build the
 card in `together` and drop the button in, as the example board does with its button words. When the parts are words (a
-headline, a button, an email's first line), `together` can drop the picked words into one rendered email or page.
+headline, a button, an email's first line), keep them as `text` options and let `together` drop the picked words
+into one rendered email or page. `option.text` holds the words as written:
+
+```js
+const MAIL = (subject, para, button) => `<div class="mail"><div class="subj">${subject}</div>
+  <p>${para}</p><a class="btn">${button}</a></div>`;
+// parts 1, 2, 3: subject, first paragraph, button, all text options
+together: (picked, h) => {
+  const word = (id, fallback) => { const x = picked.find((p) => p.part.id === id); return h.esc(x ? x.option.text : fallback); };
+  return MAIL(word("1", "Subject not picked yet"), word("2", "First paragraph not picked yet"), word("3", "Button"));
+}
+```
 
 ## 6. Your suggestion
 
@@ -153,7 +166,7 @@ Board "settings-billing", copied 2026-12-07 10:42 UTC
 Looked at in: light, desktop, Density compact
 3 of 4 parts picked
 
-1. Plan summary: picked 1B "Usage bar" (from Claude)
+1. Plan summary: picked 1B "Usage bar" (from Claude via ux-copy rules)
    Note on 1C "Big number": nice but it shouts
 2. Payment method: picked 2A "Today" (from Current code)
 3. Invoices: no pick

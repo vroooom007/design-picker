@@ -64,8 +64,10 @@ on the option.
   build, critique). Ask each for what this decision needs, such as its direction for the colour part or its
   component pattern for the card part, rather than letting one take over.
 - **Label honestly when a skill gives rules, not options.** Some skills hand back principles or a checklist
-  rather than finished options. Write the option yourself by those rules and label it that way ("Claude, by the
-  ux-copy skill's rules"), so the label doesn't claim the skill made it.
+  rather than finished options. Write the option yourself by those rules and label it that way (source "Claude",
+  via "ux-copy rules"), so the label doesn't claim the skill made it. Keep `source` to who made the option and
+  put the skill, rules or reference it followed in `via`; the board then groups sources into a short line
+  instead of listing every wording.
 - **Include today** wherever something exists. Keeping it is a real choice, and it is the baseline the others are
   judged against. When nothing exists yet, say so in the intro.
 - **Check options against what is already decided or rejected** before they reach the board, so the board doesn't
@@ -105,7 +107,9 @@ changes nothing looks broken.
 Tell the person where the board is and how to open it (the file path to double-click, or
 `node scripts/serve.mjs <folder>` if they want picks saved to a file you can read). In a line, say how many parts
 there are and where the options came from. Your recommendation, if you have one, lives on the board and in your
-message, clearly as yours.
+message, clearly as yours. Say which views you actually looked at (light or dark, desktop or phone) and which you
+didn't; the board offers all four, but a view nobody opened can still be broken. Keep the board's intro to one or
+two sentences and put the rest (assumptions, caveats) in your message.
 
 Picks come back one of two ways:
 
