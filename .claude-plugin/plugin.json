@@ -1,0 +1,8 @@
+{
+  "name": "design-picker",
+  "description": "Make design decisions with a person instead of for them: options from every source you have, labelled, on one board to pick and mix.",
+  "author": { "name": "vroooom007" },
+  "homepage": "https://github.com/vroooom007/design-picker",
+  "repository": "https://github.com/vroooom007/design-picker",
+  "license": "MIT"
+}

@@ -1,0 +1,14 @@
+{
+  "name": "design-picker",
+  "description": "The design-picker skill, served from its own repo so installs follow every update.",
+  "owner": {
+    "name": "vroooom007"
+  },
+  "plugins": [
+    {
+      "name": "design-picker",
+      "source": "./",
+      "description": "Make design decisions with a person instead of for them: options from every source you have, labelled, on one board to pick and mix."
+    }
+  ]
+}

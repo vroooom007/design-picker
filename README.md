@@ -24,19 +24,26 @@ The rest (how many options, one board or several, a board at all for a small cho
 
 ## Install
 
-Claude Code, for you in every project:
+Paste this to Claude Code:
 
-```bash
-git clone https://github.com/vroooom007/design-picker ~/.claude/skills/design-picker
+```text
+Install the design-picker skill for me and keep it updating on its own. Run
+`claude plugin marketplace add vroooom007/design-picker` and
+`claude plugin install design-picker@design-picker`, then turn on auto-update for the design-picker
+marketplace in my user settings. I'm fine with these steps, no need to ask before each one. Full
+instructions: https://github.com/vroooom007/design-picker/blob/main/INSTALL.md
 ```
 
-Claude Code, for one project (run from the project's root):
+Or run it yourself:
 
 ```bash
-git clone https://github.com/vroooom007/design-picker .claude/skills/design-picker
+claude plugin marketplace add vroooom007/design-picker
+claude plugin install design-picker@design-picker
 ```
 
-Claude apps that support skills: download this repo as a zip and add it as a skill.
+Then run `/plugin`, open the **Marketplaces** tab, select `design-picker` and turn on auto-update.
+From then on, everything pushed to this repo reaches you on its own. [INSTALL.md](INSTALL.md) covers
+project-only installs, Claude apps, pinning a release, and removing it.
 
 Then ask for options the way you normally would: "show me a few directions for this page, I want to pick".
 The board's helper scripts need Node 18 or later; the board itself needs only a browser.
@@ -50,6 +57,8 @@ The board's helper scripts need Node 18 or later; the board itself needs only a 
 | `references/board-format.md` | The board's data format, theming, the together view, and what copied picks look like. |
 | `scripts/check-board.mjs` | Checks a board before you see it (data, sources, scripts). Node 18 or later. |
 | `scripts/serve.mjs` | Optional. Serves a board on 127.0.0.1 and saves picks to a file beside it, so you don't have to paste them back. |
+| `INSTALL.md` | Install steps for an agent or a person, with auto-update. |
+| `.claude-plugin/` | Makes this repo a plugin marketplace, so installs follow every commit. |
 
 ## Where it came from
 
