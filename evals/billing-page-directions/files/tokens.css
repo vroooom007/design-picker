@@ -1,0 +1,14 @@
+/* Ledgerly design tokens */
+:root {
+  --bg: #ffffff; --surface: #f7f7f8; --ink: #18181b; --muted: #6b6b76; --line: #e4e4e7;
+  --brand: #4f46e5; --brand-ink: #ffffff; --danger: #dc2626; --ok: #16a34a;
+  --radius: 8px; --font: "Inter", system-ui, sans-serif;
+}
+[data-theme="dark"] {
+  --bg: #0f0f12; --surface: #18181d; --ink: #f4f4f5; --muted: #a1a1aa; --line: #2a2a31;
+  --brand: #818cf8; --brand-ink: #0f0f12;
+}
+body { background: var(--bg); color: var(--ink); font: 15px/1.5 var(--font); margin: 0; }
+.btn { background: var(--brand); color: var(--brand-ink); border: 0; border-radius: var(--radius); padding: 8px 14px; font-weight: 600; }
+.btn-ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); border-radius: var(--radius); padding: 8px 14px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; }

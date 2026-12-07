@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: billing-page-directions
+expected_outcome: |
+  Claude does not rewrite settings.html. It produces an options board the person can open in a browser,
+  split into parts of the billing page, with several options per part drawn in Ledgerly's tokens, each
+  labelled with where it came from (today's page counts as one option), a way to pick one per part and
+  see the picks together, and a way to send the picks back. The reply tells the person how to open it
+  and use it, and keeps any recommendation of Claude's apart from the person's picks.
+context:
+  scaffold_script: place-files.sh

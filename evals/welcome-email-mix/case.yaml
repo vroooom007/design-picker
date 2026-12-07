@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: welcome-email-mix
+expected_outcome: |
+  Claude gives options for each of the three pieces (subject, first paragraph, button), each labelled
+  with where it came from, in a form where the person can pick one per piece and see the chosen pieces
+  together as one email, and send the picks back. It does not choose for them; any recommendation is
+  marked as Claude's and kept apart.

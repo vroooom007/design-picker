@@ -1,0 +1,8 @@
+# Picks saved by scripts/serve.mjs when a board is served from this folder
+picks-*.json
+picks-history/
+# Test runs (claude plugin eval) and skill-creator workspaces
+evals/results/
+*-workspace/
+.DS_Store
+node_modules/

@@ -1,0 +1,42 @@
+<!doctype html>
+<html data-theme="light">
+<head><meta charset="utf-8"><title>Ledgerly: Billing</title><link rel="stylesheet" href="tokens.css"></head>
+<body>
+<main style="max-width:880px;margin:32px auto;padding:0 24px">
+  <h1>Billing</h1>
+  <p style="color:var(--muted)">Manage your plan, payment method, invoices and usage. Changes take effect immediately. Contact support for help.</p>
+
+  <div class="card" style="margin-bottom:16px">
+    <h2 style="margin-top:0">Current plan</h2>
+    <p><b>Growth</b> · $49/month · billed monthly · renews Jan 3, 2027</p>
+    <p>Invoices sent: <b>412 / 500</b> this month</p>
+    <p>Team seats: <b>7 / 10</b></p>
+    <p>Storage: <b>3.1 GB / 5 GB</b></p>
+    <button class="btn">Upgrade plan</button> <button class="btn-ghost">Change plan</button> <button class="btn-ghost">Compare plans</button> <button class="btn-ghost">Switch to yearly (save 20%)</button>
+  </div>
+
+  <div class="card" style="margin-bottom:16px">
+    <h2 style="margin-top:0">Payment method</h2>
+    <p>Visa ending 4242 · expires 08/27</p>
+    <button class="btn-ghost">Update card</button> <button class="btn-ghost">Add backup card</button> <button class="btn-ghost">Remove card</button>
+  </div>
+
+  <div class="card" style="margin-bottom:16px">
+    <h2 style="margin-top:0">Invoices</h2>
+    <table style="width:100%">
+      <tr><th align="left">Date</th><th align="left">Amount</th><th align="left">Status</th><th></th></tr>
+      <tr><td>Dec 3, 2026</td><td>$49.00</td><td>Paid</td><td><a href="#">Download PDF</a> · <a href="#">View</a> · <a href="#">Email</a></td></tr>
+      <tr><td>Nov 3, 2026</td><td>$49.00</td><td>Paid</td><td><a href="#">Download PDF</a> · <a href="#">View</a> · <a href="#">Email</a></td></tr>
+      <tr><td>Oct 3, 2026</td><td>$49.00</td><td>Paid</td><td><a href="#">Download PDF</a> · <a href="#">View</a> · <a href="#">Email</a></td></tr>
+    </table>
+    <button class="btn-ghost">Download all</button> <button class="btn-ghost">Billing email settings</button>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0">Danger zone</h2>
+    <p>Cancelling stops all invoices from being sent at the end of your billing period.</p>
+    <button class="btn-ghost" style="color:var(--danger)">Cancel subscription</button> <button class="btn-ghost">Pause subscription</button>
+  </div>
+</main>
+</body>
+</html>

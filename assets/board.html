@@ -1,0 +1,494 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Options board</title>
+<style>
+  :root {
+    --dp-bg: #f5f5f3; --dp-surface: #ffffff; --dp-ink: #1c1c1a; --dp-muted: #5f5e59; --dp-line: #dcdad4;
+    --dp-strong-line: #b9b6ae; --dp-accent: #1d4ed8; --dp-accent-ink: #ffffff; --dp-picked: #eef2ff;
+    --dp-suggest: #8a4b00; --dp-suggest-bg: #fff3df; --dp-needs: #9f1239; --dp-needs-bg: #ffe9ee;
+    --dp-radius: 6px; color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --dp-bg: #121211; --dp-surface: #1c1c1b; --dp-ink: #edece8; --dp-muted: #a4a29c; --dp-line: #33322f;
+      --dp-strong-line: #55534e; --dp-accent: #8fb0ff; --dp-accent-ink: #0b1220; --dp-picked: #1a2338;
+      --dp-suggest: #f0c070; --dp-suggest-bg: #3a2a10; --dp-needs: #ff9fb3; --dp-needs-bg: #3d1420;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--dp-bg); color: var(--dp-ink); }
+  body { font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  button, textarea { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--dp-accent); outline-offset: 2px; }
+  .dp-wrap { max-width: 1440px; margin: 0 auto; padding: 0 24px; }
+  .dp-top { position: sticky; top: 0; z-index: 10; background: var(--dp-bg); border-bottom: 1px solid var(--dp-line); }
+  .dp-top .dp-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; padding-top: 12px; padding-bottom: 12px; }
+  .dp-title { flex: 1 1 260px; min-width: 0; }
+  .dp-title h1 { font-size: 18px; margin: 0; line-height: 1.3; }
+  .dp-muted { color: var(--dp-muted); font-size: 13px; margin: 2px 0 0; }
+  .dp-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .dp-seg { display: inline-flex; border: 1px solid var(--dp-strong-line); border-radius: var(--dp-radius); overflow: hidden; }
+  .dp-seg span { padding: 0 8px; font-size: 12px; color: var(--dp-muted); display: flex; align-items: center; border-right: 1px solid var(--dp-line); }
+  .dp-seg button { border: 0; background: var(--dp-surface); padding: 0 12px; min-height: 36px; cursor: pointer; font-size: 13px; }
+  .dp-seg button + button { border-left: 1px solid var(--dp-line); }
+  .dp-seg button[aria-pressed="true"] { background: var(--dp-ink); color: var(--dp-bg); }
+  .dp-btn { border: 1px solid var(--dp-strong-line); background: var(--dp-surface); border-radius: var(--dp-radius); min-height: 40px; padding: 0 14px; cursor: pointer; font-size: 14px; }
+  .dp-btn.dp-primary { background: var(--dp-accent); color: var(--dp-accent-ink); border-color: var(--dp-accent); font-weight: 600; }
+  .dp-count { font-size: 13px; color: var(--dp-muted); }
+  main { padding: 20px 0 64px; }
+  .dp-intro { max-width: 760px; margin: 0 0 8px; }
+  .dp-sources { font-size: 13px; color: var(--dp-muted); margin: 0 0 24px; }
+  .dp-sources b { color: var(--dp-ink); font-weight: 600; }
+  .dp-together { background: var(--dp-surface); border: 1px solid var(--dp-line); border-radius: var(--dp-radius); margin: 0 0 32px; }
+  .dp-together > summary { cursor: pointer; padding: 14px 16px; font-weight: 600; list-style-position: inside; }
+  .dp-together-body { padding: 0 16px 16px; }
+  .dp-together-head { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin: 0 0 12px; }
+  .dp-chips { display: flex; flex-wrap: wrap; gap: 6px; font-size: 13px; }
+  .dp-chips a { color: var(--dp-ink); text-decoration: none; border: 1px solid var(--dp-line); border-radius: 999px; padding: 2px 10px; }
+  .dp-chips a.dp-none { color: var(--dp-muted); border-style: dashed; }
+  .dp-empty { color: var(--dp-muted); padding: 24px; text-align: center; border: 1px dashed var(--dp-line); border-radius: var(--dp-radius); }
+  .dp-part { margin: 0 0 40px; scroll-margin-top: 90px; }
+  .dp-part-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; margin: 0 0 12px; }
+  .dp-part-head h2 { font-size: 17px; margin: 0; }
+  .dp-num { display: inline-block; min-width: 26px; color: var(--dp-muted); }
+  .dp-q { margin: 0; color: var(--dp-muted); flex: 1 1 300px; }
+  .dp-status { font-size: 13px; margin: 0; }
+  .dp-status.dp-on { color: var(--dp-accent); font-weight: 600; }
+  .dp-options { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
+  .dp-opt { background: var(--dp-surface); border: 1px solid var(--dp-line); border-radius: var(--dp-radius); padding: 14px; display: flex; flex-direction: column; gap: 10px; min-width: 0; scroll-margin-top: 90px; }
+  .dp-opt.dp-wide { grid-column: 1 / -1; }
+  .dp-opt.dp-picked { border-color: var(--dp-accent); box-shadow: 0 0 0 1px var(--dp-accent); background: var(--dp-picked); }
+  .dp-opt-head { display: flex; gap: 10px; align-items: baseline; }
+  .dp-id { font: 600 13px/1 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--dp-muted); }
+  .dp-opt h3 { font-size: 15px; margin: 0; }
+  .dp-tags { display: flex; flex-wrap: wrap; gap: 6px; font-size: 12px; }
+  .dp-tags span { border-radius: 4px; padding: 1px 8px; border: 1px solid var(--dp-line); }
+  .dp-tags .dp-sugg { color: var(--dp-suggest); background: var(--dp-suggest-bg); border-color: transparent; }
+  .dp-tags .dp-needs { color: var(--dp-needs); background: var(--dp-needs-bg); border-color: transparent; }
+  .dp-frame { position: relative; overflow: hidden; border: 1px solid var(--dp-line); border-radius: 4px; min-height: 60px; }
+  .dp-frame iframe { display: block; border: 0; transform-origin: 0 0; background: transparent; }
+  .dp-frame img { display: block; width: 100%; height: auto; }
+  .dp-text { white-space: pre-wrap; padding: 12px 14px; border-left: 3px solid var(--dp-strong-line); background: var(--dp-bg); border-radius: 0 4px 4px 0; }
+  .dp-why { margin: 0; font-size: 14px; color: var(--dp-muted); }
+  .dp-actions { display: flex; gap: 8px; margin-top: auto; }
+  .dp-pick[aria-pressed="true"] { background: var(--dp-accent); color: var(--dp-accent-ink); border-color: var(--dp-accent); font-weight: 600; }
+  textarea { width: 100%; min-height: 72px; padding: 8px 10px; border: 1px solid var(--dp-strong-line); border-radius: 4px; background: var(--dp-surface); resize: vertical; }
+  .dp-partnote { margin-top: 10px; font-size: 14px; }
+  .dp-partnote summary { cursor: pointer; color: var(--dp-muted); }
+  .dp-partnote textarea { margin-top: 6px; max-width: 760px; }
+  .dp-general { border-top: 1px solid var(--dp-line); padding-top: 24px; max-width: 760px; }
+  .dp-general h2 { font-size: 17px; margin: 0 0 8px; }
+  .dp-general .dp-row { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  dialog { border: 1px solid var(--dp-line); border-radius: var(--dp-radius); background: var(--dp-surface); color: var(--dp-ink); width: min(640px, 92vw); }
+  dialog textarea { min-height: 260px; font: 13px/1.5 ui-monospace, Menlo, monospace; }
+  @media (max-width: 720px) {
+    .dp-wrap { padding: 0 16px; }
+    .dp-options { grid-template-columns: 1fr; }
+    .dp-top { position: static; }
+  }
+</style>
+</head>
+<body>
+
+<script id="board-data">
+/* ============================================================================
+   EDIT THIS BLOCK. Everything below it is the board engine; leave it as it is.
+   Fields are described in references/board-format.md of the design-picker skill.
+   Option html is rendered in its own frame, so its CSS never touches the board.
+   ========================================================================== */
+const BOARD = {
+  id: "example-pricing-card",
+  title: "Pricing card: example board",
+  intro: "An example. Pick one option per part (or none), comment on anything, then press Copy my picks and paste the text back to Claude.",
+
+  // CSS loaded inside every option's frame: the project's tokens, so options look like the product.
+  stylesheets: [],
+  styles: `
+    :root { --bg:#ffffff; --ink:#1b1b1b; --muted:#666; --line:#e3e3e3; --brand:#0f766e; --brand-ink:#fff; }
+    .dark { --bg:#161616; --ink:#eeeeee; --muted:#a0a0a0; --line:#333; --brand:#2dd4bf; --brand-ink:#04201d; }
+    body { background: var(--bg); color: var(--ink); font: 15px/1.5 system-ui, sans-serif; padding: 20px; }
+    [data-density="compact"] body { padding: 10px; font-size: 14px; }
+    .card { border: 1px solid var(--line); border-radius: 8px; padding: 18px; max-width: 320px; }
+    .price { font-size: 32px; font-weight: 700; }
+    .btn { display: inline-block; background: var(--brand); color: var(--brand-ink); border-radius: 6px; padding: 10px 16px; font-weight: 600; }
+    .muted { color: var(--muted); }
+  `,
+  frame: 1200,   // width (px) that wide options are drawn at, then scaled to fit
+  phone: 390,    // width used when the Phone switch is on
+
+  switches: [{ id: "density", label: "Density", values: ["comfortable", "compact"] }],
+
+  parts: [
+    {
+      id: "1", title: "Card layout", question: "How is the plan laid out?",
+      options: [
+        { id: "1A", label: "Today", source: "Current code",
+          why: "What ships now: price first, features as a list.",
+          html: `<div class="card"><div class="muted">Team</div><div class="price">$24</div><ul><li>10 seats</li><li>Shared folders</li></ul><span class="btn">Choose Team</span></div>` },
+        { id: "1B", label: "Outcome first", source: "Claude",
+          why: "Leads with what the team gets; price second, so the card sells before it charges.",
+          html: `<div class="card"><strong>Everyone works from one folder</strong><p class="muted">10 seats, shared folders</p><div class="price">$24<span class="muted" style="font-size:14px"> a month</span></div><span class="btn">Choose Team</span></div>` },
+        { id: "1C", label: "Compare row", source: "Reference: a pricing page the team liked",
+          why: "One row per plan, easier to compare than cards; wider, so it's drawn at desktop width.", wide: true,
+          html: `<table style="width:100%;border-collapse:collapse"><tr><td><b>Free</b></td><td>1 seat</td><td class="price" style="font-size:20px">$0</td></tr><tr><td><b>Team</b></td><td>10 seats, shared folders</td><td class="price" style="font-size:20px">$24</td><td><span class="btn">Choose Team</span></td></tr></table>` },
+      ],
+    },
+    {
+      id: "2", title: "Button words", question: "What does the main button say?",
+      options: [
+        { id: "2A", label: "Choose Team", source: "Current code", text: "Choose Team" },
+        { id: "2B", label: "Start with Team", source: "Claude", text: "Start with Team",
+          why: "Says what happens next; reads as a beginning, not a purchase." },
+        { id: "2C", label: "Try Team free for 14 days", source: "Copy reference", needs: "A trial the product doesn't offer yet",
+          text: "Try Team free for 14 days" },
+      ],
+    },
+  ],
+
+  // Optional: Claude's own suggestion, shown apart from the person's picks and never pre-selected.
+  suggested: { by: "Claude", picks: { "1": "1B", "2": "2B" }, why: "Outcome first makes the price easier to accept; the button then says what happens next." },
+
+  // Optional: compose the picked options into one piece. Without it, picks are stacked in part order.
+  together: (picked, h) => {
+    const card = picked.find((x) => x.part.id === "1");
+    const words = picked.find((x) => x.part.id === "2");
+    let out = card ? h.html(card.option) : `<div class="card"><div class="price">$24</div><span class="btn">Choose Team</span></div>`;
+    if (words) out = out.replace(/Choose Team/g, words.option.text);
+    return out;
+  },
+};
+</script>
+
+<header class="dp-top">
+  <div class="dp-wrap">
+    <div class="dp-title"><h1 id="dp-h1"></h1><p class="dp-muted" id="dp-saved"></p></div>
+    <div class="dp-controls" id="dp-controls"></div>
+    <span class="dp-count" id="dp-count"></span>
+    <button class="dp-btn dp-primary" id="dp-copy" type="button">Copy my picks</button>
+  </div>
+</header>
+<main class="dp-wrap">
+  <p class="dp-intro" id="dp-intro"></p>
+  <p class="dp-sources" id="dp-sources"></p>
+  <details class="dp-together" id="dp-together" open>
+    <summary>Your picks together</summary>
+    <div class="dp-together-body">
+      <div class="dp-together-head" id="dp-together-head"></div>
+      <p class="dp-muted" id="dp-together-why" hidden></p>
+      <div id="dp-together-frame"></div>
+    </div>
+  </details>
+  <div id="dp-parts"></div>
+  <section class="dp-general">
+    <h2>Anything else</h2>
+    <textarea id="dp-general" placeholder="Anything the options missed, or how they should fit together"></textarea>
+    <div class="dp-row">
+      <button class="dp-btn dp-primary" id="dp-copy2" type="button">Copy my picks</button>
+      <button class="dp-btn" id="dp-clear" type="button">Clear my picks and notes</button>
+    </div>
+  </section>
+</main>
+<dialog id="dp-dialog">
+  <p>Copying was blocked by the browser. Select all of this and copy it:</p>
+  <textarea id="dp-dialog-text" readonly></textarea>
+  <form method="dialog"><button class="dp-btn" type="submit">Close</button></form>
+</dialog>
+
+<script>
+(() => {
+  "use strict";
+  const B = BOARD;
+  const $ = (s, r = document) => r.querySelector(s);
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const abs = (u) => { try { return new URL(u, document.baseURI).href; } catch { return u; } };
+  const KEY = "design-picker:" + B.id;
+  const HTTP = /^https?:$/.test(location.protocol);
+  const FRAME = B.frame || 1200, PHONE = B.phone || 390;
+  const API = "api/picks?board=" + encodeURIComponent(B.id);
+
+  // Ids: parts default to 1, 2, 3...; options to 1A, 1B... (the checker uses the same rule).
+  B.parts.forEach((p, i) => {
+    p.id = String(p.id ?? i + 1);
+    p.options.forEach((o, j) => { o.id = String(o.id ?? p.id + String.fromCharCode(65 + j)); });
+  });
+  const OPT = new Map();
+  B.parts.forEach((p) => p.options.forEach((o) => OPT.set(o.id, { o, p })));
+  const sugg = (B.suggested && B.suggested.picks) || {};
+  const suggestedIds = new Set(Object.values(sugg).map(String));
+
+  const blank = () => ({ picks: {}, notes: {}, partNotes: {}, general: "", view: { theme: "light", width: "desktop", sw: Object.fromEntries((B.switches || []).map((s) => [s.id, s.values[0]])) } });
+  let S = blank();
+  let serverOk = false;
+
+  function normalize(x, base) {
+    const out = base || blank();
+    if (!x) return out;
+    for (const [pid, oid] of Object.entries(x.picks || {})) {
+      const hit = OPT.get(String(oid));
+      if (hit && hit.p.id === pid && !(pid in out.picks)) out.picks[pid] = String(oid);
+    }
+    for (const [k, v] of Object.entries(x.notes || {})) if (OPT.has(k) && v && !out.notes[k]) out.notes[k] = v;
+    for (const [k, v] of Object.entries(x.partNotes || {})) if (v && !out.partNotes[k]) out.partNotes[k] = v;
+    if (!out.general && x.general) out.general = x.general;
+    if (x.view && !base) {
+      if (x.view.theme === "dark" || x.view.theme === "light") out.view.theme = x.view.theme;
+      if (x.view.width === "phone" || x.view.width === "desktop") out.view.width = x.view.width;
+      for (const s of B.switches || []) if (x.view.sw && s.values.includes(x.view.sw[s.id])) out.view.sw[s.id] = x.view.sw[s.id];
+    }
+    return out;
+  }
+
+  async function load() {
+    let local = null;
+    try { local = JSON.parse(localStorage.getItem(KEY) || "null"); } catch {}
+    let server = null;
+    if (HTTP) {
+      try {
+        const r = await fetch(API, { cache: "no-store" });
+        if (r.ok) { const d = await r.json(); if (d && d.designPicker === 1) { serverOk = true; server = d.state; } }
+      } catch {}
+    }
+    // The file wins; this browser fills in anything the file doesn't have.
+    S = server ? normalize(local, normalize(server)) : normalize(local);
+    if (server && local) save();
+  }
+
+  let timer = null;
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {}
+    if (!serverOk) return;
+    clearTimeout(timer);
+    timer = setTimeout(async () => {
+      try {
+        const r = await fetch(API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(S) });
+        status(r.ok ? `Saved to picks-${B.id}.json beside this page.` : "Couldn't save to the file. Your picks are kept in this browser.");
+      } catch { status("Couldn't reach the save server. Your picks are kept in this browser."); }
+    }, 400);
+  }
+  function status(t) { $("#dp-saved").textContent = t; }
+
+  // ---------- option frames ----------
+  const BRIDGE = (id) => `<script>(function(){var id=${JSON.stringify(id)};function h(){var b=document.body;if(!b)return;parent.postMessage({dp:"h",id:id,h:Math.ceil(b.scrollHeight)},"*");}addEventListener("load",h);if(window.ResizeObserver)new ResizeObserver(h).observe(document.body);addEventListener("message",function(e){var m=e.data;if(!m||m.dp!=="view")return;var d=document.documentElement;d.classList.remove("light","dark");d.classList.add(m.v.theme);d.setAttribute("data-theme",m.v.theme);d.style.colorScheme=m.v.theme;for(var k in m.v.sw)d.setAttribute("data-"+k,m.v.sw[k]);setTimeout(h,50);});h();})();<\/script>`;
+
+  function optionHtml(o) {
+    if (o.html != null) return typeof o.html === "function" ? o.html() : String(o.html);
+    if (o.text != null) return `<p style="white-space:pre-wrap;margin:0">${esc(o.text)}</p>`;
+    if (o.img) return `<img src="${esc(abs(o.img))}" alt="${esc(o.label)}" style="display:block;max-width:100%">`;
+    if (o.src) return `<iframe src="${esc(abs(o.src))}" style="display:block;width:100%;height:${Number(o.height) || 600}px;border:0"></iframe>`;
+    return "";
+  }
+
+  function doc(body, id) {
+    const v = S.view;
+    const attrs = Object.entries(v.sw).map(([k, val]) => ` data-${k}="${esc(val)}"`).join("");
+    const links = (B.stylesheets || []).map((h) => `<link rel="stylesheet" href="${esc(abs(h))}">`).join("");
+    return `<!doctype html><html class="${v.theme}" data-theme="${v.theme}" style="color-scheme:${v.theme}"${attrs}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${links}<style>html{background:Canvas;color:CanvasText}html,body{margin:0}body{display:flow-root}${B.styles || ""}</style></head><body>${body}${BRIDGE(id)}</body></html>`;
+  }
+
+  const FRAMES = new Map(); // id -> { el, iframe, w, h, fixed }
+  function mountFrame(el, id, body, opts = {}) {
+    el.textContent = "";
+    const iframe = document.createElement("iframe");
+    iframe.title = opts.title || "Option " + id;
+    if (opts.src) { iframe.src = opts.src; } else { iframe.srcdoc = doc(body, id); }
+    el.appendChild(iframe);
+    const f = { el, iframe, w: opts.w || null, h: opts.h || 160, fixed: !!opts.src };
+    FRAMES.set(id, f);
+    size(f);
+    return f;
+  }
+  function size(f) {
+    const cw = f.el.clientWidth || 320;
+    const w = S.view.width === "phone" ? PHONE : (f.w || cw);
+    const sc = Math.min(1, cw / w);
+    f.iframe.style.width = w + "px";
+    f.iframe.style.height = f.h + "px";
+    f.iframe.style.transform = sc < 1 ? `scale(${sc})` : "";
+    f.iframe.style.marginLeft = Math.max(0, Math.floor((cw - w * sc) / 2)) + "px";
+    f.el.style.height = Math.ceil(f.h * sc) + "px";
+  }
+  addEventListener("message", (e) => {
+    const m = e.data;
+    if (!m || m.dp !== "h") return;
+    const f = FRAMES.get(m.id);
+    if (!f || f.fixed || e.source !== f.iframe.contentWindow) return;
+    if (Math.abs(f.h - m.h) > 1) { f.h = Math.max(40, m.h); size(f); }
+  });
+  let rz = 0;
+  addEventListener("resize", () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => FRAMES.forEach(size)); });
+
+  // ---------- render ----------
+  function seg(label, values, current, onPick) {
+    const wrap = document.createElement("div");
+    wrap.className = "dp-seg";
+    wrap.setAttribute("role", "group");
+    wrap.setAttribute("aria-label", label);
+    if (label) { const s = document.createElement("span"); s.textContent = label; wrap.appendChild(s); }
+    for (const [val, text] of values) {
+      const b = document.createElement("button");
+      b.type = "button"; b.textContent = text; b.setAttribute("aria-pressed", String(val === current));
+      b.addEventListener("click", () => { wrap.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); onPick(val); });
+      wrap.appendChild(b);
+    }
+    return wrap;
+  }
+
+  function controls() {
+    const c = $("#dp-controls");
+    c.textContent = "";
+    c.appendChild(seg("", [["light", "Light"], ["dark", "Dark"]], S.view.theme, (v) => { S.view.theme = v; applyView(); }));
+    c.appendChild(seg("", [["desktop", "Desktop"], ["phone", "Phone"]], S.view.width, (v) => { S.view.width = v; applyView(); }));
+    for (const s of B.switches || []) c.appendChild(seg(s.label, s.values.map((v) => [v, v]), S.view.sw[s.id], (v) => { S.view.sw[s.id] = v; applyView(); }));
+  }
+
+  function applyView() {
+    save();
+    FRAMES.forEach((f) => { size(f); if (!f.fixed) try { f.iframe.contentWindow.postMessage({ dp: "view", v: S.view }, "*"); } catch {} });
+  }
+
+  function intro() {
+    $("#dp-h1").textContent = B.title || "Options board";
+    document.title = (B.title || "Options") + ": options board";
+    $("#dp-intro").textContent = B.intro || "Pick one option per part, or none. Comment on anything. Your picks together shows the mix as one piece. When you are done, press Copy my picks and paste the text back to Claude.";
+    const counts = new Map();
+    B.parts.forEach((p) => p.options.forEach((o) => counts.set(o.source || "No source given", (counts.get(o.source || "No source given") || 0) + 1)));
+    $("#dp-sources").innerHTML = "<b>Where the options come from:</b> " + [...counts].map(([s, n]) => `${esc(s)} (${n})`).join(", ");
+    status(serverOk ? `Picks save to picks-${B.id}.json beside this page.` : "Your picks stay in this browser. Press Copy my picks to send them back.");
+  }
+
+  function parts() {
+    const root = $("#dp-parts");
+    root.textContent = "";
+    for (const p of B.parts) {
+      const sec = document.createElement("section");
+      sec.className = "dp-part"; sec.id = "part-" + p.id;
+      sec.setAttribute("aria-labelledby", "part-h-" + p.id);
+      sec.innerHTML = `<div class="dp-part-head"><h2 id="part-h-${esc(p.id)}"><span class="dp-num">${esc(p.id)}</span>${esc(p.title)}</h2>${p.question ? `<p class="dp-q">${esc(p.question)}</p>` : ""}<p class="dp-status" aria-live="polite"></p></div><div class="dp-options"></div><details class="dp-partnote"${S.partNotes[p.id] ? " open" : ""}><summary>Note on this part</summary><textarea aria-label="Note on part ${esc(p.id)}"></textarea></details>`;
+      const grid = sec.querySelector(".dp-options");
+      for (const o of p.options) grid.appendChild(card(p, o));
+      const pn = sec.querySelector(".dp-partnote textarea");
+      pn.value = S.partNotes[p.id] || "";
+      pn.addEventListener("input", () => { S.partNotes[p.id] = pn.value; save(); });
+      root.appendChild(sec);
+      partStatus(p);
+    }
+    // Frames need their final width, so mount them after the cards are in the page.
+    for (const p of B.parts) for (const o of p.options) {
+      const el = document.getElementById("frame-" + o.id);
+      if (!el) continue;
+      if (o.src) mountFrame(el, o.id, null, { src: abs(o.src), h: Number(o.height) || 600, w: o.frame || (o.wide ? FRAME : null), title: `Option ${o.id}: ${o.label}` });
+      else mountFrame(el, o.id, optionHtml(o), { w: o.frame || (o.wide ? FRAME : null), title: `Option ${o.id}: ${o.label}` });
+    }
+  }
+
+  function card(p, o) {
+    const a = document.createElement("article");
+    a.className = "dp-opt" + (o.wide ? " dp-wide" : "") + (S.picks[p.id] === o.id ? " dp-picked" : "");
+    a.id = "opt-" + o.id;
+    const tags = [`<span>From: ${esc(o.source || "no source given")}</span>`];
+    if (suggestedIds.has(o.id) && sugg[p.id] === o.id) tags.push(`<span class="dp-sugg">Suggested by ${esc((B.suggested && B.suggested.by) || "Claude")}</span>`);
+    if (o.needs) tags.push(`<span class="dp-needs">Needs: ${esc(o.needs)}</span>`);
+    const specimen = o.text != null && o.html == null ? `<div class="dp-text">${esc(o.text)}</div>` : o.img && o.html == null ? `<div class="dp-frame"><img src="${esc(abs(o.img))}" alt="${esc(o.label)}"></div>` : `<div class="dp-frame" id="frame-${esc(o.id)}"></div>`;
+    a.innerHTML = `<div class="dp-opt-head"><span class="dp-id">${esc(o.id)}</span><h3>${esc(o.label)}</h3></div><div class="dp-tags">${tags.join("")}</div>${specimen}${o.why ? `<p class="dp-why">${esc(o.why)}</p>` : ""}<div class="dp-actions"><button class="dp-btn dp-pick" type="button" aria-pressed="${S.picks[p.id] === o.id}">${S.picks[p.id] === o.id ? "Picked" : "Pick"} ${esc(o.id)}</button><button class="dp-btn dp-note-btn" type="button" aria-expanded="${!!S.notes[o.id]}">Comment</button></div><textarea class="dp-note" aria-label="Comment on ${esc(o.id)}" placeholder="What you think of ${esc(o.id)}"${S.notes[o.id] ? "" : " hidden"}></textarea>`;
+    const pick = a.querySelector(".dp-pick");
+    pick.addEventListener("click", () => {
+      if (S.picks[p.id] === o.id) delete S.picks[p.id]; else S.picks[p.id] = o.id;
+      save(); partStatus(p); together();
+    });
+    const nb = a.querySelector(".dp-note-btn"), ta = a.querySelector(".dp-note");
+    ta.value = S.notes[o.id] || "";
+    nb.addEventListener("click", () => { const open = ta.hidden; ta.hidden = !open; nb.setAttribute("aria-expanded", String(open)); if (open) ta.focus(); });
+    ta.addEventListener("input", () => { S.notes[o.id] = ta.value; save(); });
+    return a;
+  }
+
+  function partStatus(p) {
+    const sec = document.getElementById("part-" + p.id);
+    const id = S.picks[p.id];
+    const st = sec.querySelector(".dp-status");
+    st.textContent = id ? `Picked ${id}` : "No pick yet";
+    st.classList.toggle("dp-on", !!id);
+    for (const o of p.options) {
+      const a = document.getElementById("opt-" + o.id);
+      const on = id === o.id;
+      a.classList.toggle("dp-picked", on);
+      const b = a.querySelector(".dp-pick");
+      b.setAttribute("aria-pressed", String(on));
+      b.textContent = (on ? "Picked " : "Pick ") + o.id;
+    }
+    const n = Object.keys(S.picks).length;
+    $("#dp-count").textContent = `${n} of ${B.parts.length} parts picked`;
+  }
+
+  let togetherMode = "mine";
+  function together() {
+    const head = $("#dp-together-head");
+    const picks = togetherMode === "suggested" ? sugg : S.picks;
+    const list = B.parts.map((p) => ({ part: p, option: OPT.get(String(picks[p.id] || ""))?.o })).filter((x) => x.option);
+    head.textContent = "";
+    if (B.suggested && Object.keys(sugg).length) head.appendChild(seg("", [["mine", "Your picks"], ["suggested", `Suggested by ${B.suggested.by || "Claude"}`]], togetherMode, (v) => { togetherMode = v; together(); }));
+    const chips = document.createElement("div");
+    chips.className = "dp-chips";
+    chips.innerHTML = B.parts.map((p) => { const id = picks[p.id]; return `<a href="#${id ? "opt-" + esc(id) : "part-" + esc(p.id)}"${id ? "" : ' class="dp-none"'}>${esc(p.title)}: ${id ? esc(id) : "no pick"}</a>`; }).join("");
+    head.appendChild(chips);
+    const why = $("#dp-together-why");
+    why.hidden = !(togetherMode === "suggested" && B.suggested && B.suggested.why);
+    why.textContent = (B.suggested && B.suggested.why) || "";
+    const box = $("#dp-together-frame");
+    FRAMES.delete("together");
+    if (!list.length) { box.className = ""; box.innerHTML = `<div class="dp-empty">${togetherMode === "suggested" ? "No suggestion on this board." : "Pick an option in any part and the picks show here together."}</div>`; return; }
+    let body;
+    try {
+      body = typeof B.together === "function"
+        ? B.together(list, { html: optionHtml })
+        : list.map((x) => `<section data-part="${esc(x.part.id)}" style="margin:0 0 24px">${optionHtml(x.option)}</section>`).join("");
+    } catch (err) { body = `<p style="color:#b91c1c;font:14px system-ui;padding:12px">The together view failed: ${esc(err.message)}</p>`; }
+    box.className = "dp-frame";
+    mountFrame(box, "together", body, { w: FRAME, title: "Your picks together" });
+  }
+
+  function summary() {
+    const L = [`# Picks: ${B.title}`, `Board "${B.id}", copied ${new Date().toISOString().slice(0, 16).replace("T", " ")} UTC`];
+    const sw = (B.switches || []).map((s) => `${s.label} ${S.view.sw[s.id]}`);
+    L.push(`Looked at in: ${[S.view.theme, S.view.width, ...sw].join(", ")}`);
+    L.push(`${Object.keys(S.picks).length} of ${B.parts.length} parts picked`, "");
+    const ind = (t) => String(t).trim().replace(/\n/g, "\n     ");
+    for (const p of B.parts) {
+      const o = S.picks[p.id] && OPT.get(S.picks[p.id]).o;
+      L.push(o ? `${p.id}. ${p.title}: picked ${o.id} "${o.label}" (from ${o.source || "no source given"}${o.needs ? `; needs ${o.needs}` : ""})` : `${p.id}. ${p.title}: no pick`);
+      if (S.partNotes[p.id] && S.partNotes[p.id].trim()) L.push(`   Note on this part: ${ind(S.partNotes[p.id])}`);
+      for (const x of p.options) if (S.notes[x.id] && S.notes[x.id].trim()) L.push(`   Note on ${x.id} "${x.label}": ${ind(S.notes[x.id])}`);
+    }
+    if (S.general.trim()) L.push("", `Also: ${ind(S.general)}`);
+    return L.join("\n");
+  }
+
+  async function copy(btn) {
+    const text = summary();
+    try { await navigator.clipboard.writeText(text); const t = btn.textContent; btn.textContent = "Copied"; setTimeout(() => (btn.textContent = t), 1600); }
+    catch { $("#dp-dialog-text").value = text; $("#dp-dialog").showModal(); $("#dp-dialog-text").select(); }
+  }
+
+  (async () => {
+    await load();
+    intro(); controls(); parts(); together();
+    $("#dp-together").addEventListener("toggle", () => FRAMES.forEach(size));
+    const g = $("#dp-general");
+    g.value = S.general;
+    g.addEventListener("input", () => { S.general = g.value; save(); });
+    $("#dp-copy").addEventListener("click", (e) => copy(e.currentTarget));
+    $("#dp-copy2").addEventListener("click", (e) => copy(e.currentTarget));
+    $("#dp-clear").addEventListener("click", () => {
+      if (!confirm("Clear every pick and note on this board?")) return;
+      const view = S.view; S = blank(); S.view = view; save();
+      g.value = ""; parts(); together();
+    });
+    if (location.hash) setTimeout(() => document.querySelector(location.hash)?.scrollIntoView(), 80);
+  })();
+})();
+</script>
+</body>
+</html>
